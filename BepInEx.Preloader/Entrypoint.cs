@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -14,7 +14,6 @@ namespace BepInEx.Preloader
 		///     Exceptions thrown by XTermFix.Apply() and ConsoleSetOutFix.Apply() during early preloader init,
 		///     stored for deferred logging in <see cref="Preloader.Run"/> once the logger is available.
 		/// </summary>
-		internal static Exception XTermFixException;
 		internal static Exception ConsoleSetOutFixException;
 		// This is a list of important assemblies in BepInEx core folder that should be force-loaded
 		// Some games can ship these assemblies in Managed folder, in which case assembly resolving bypasses our LocalResolve
@@ -28,7 +27,11 @@ namespace BepInEx.Preloader
 			"Mono.Cecil.Mdb.dll",
 			"Mono.Cecil.Pdb.dll",
 			"Mono.Cecil.Rocks.dll",
+			"MonoMod.ILHelpers.dll",
+			"MonoMod.Backports.dll",
 			"MonoMod.Utils.dll",
+			"MonoMod.Iced.dll",
+			"MonoMod.Core.dll",
 			"MonoMod.RuntimeDetour.dll",
 			"0Harmony.dll",
 		};
@@ -51,13 +54,6 @@ namespace BepInEx.Preloader
 
 		public static void PreloaderPreMain()
 		{
-			PlatformUtils.SetPlatform();
-
-			// After SetPlatform, because reading PlatformHelper.Current locks it and SetPlatform must write it
-			// first. Before everything else, because DetourHelper caches its native platform on first use and
-			// will not retry if that first attempt throws.
-			AppleSiliconDetourFix.Apply();
-
 			string bepinPath = Utility.ParentDirectory(Path.GetFullPath(EnvVars.DOORSTOP_INVOKE_DLL_PATH), 2);
 
 			Paths.SetExecutablePath(EnvVars.DOORSTOP_PROCESS_PATH, bepinPath, EnvVars.DOORSTOP_MANAGED_FOLDER_DIR, EnvVars.DOORSTOP_DLL_SEARCH_DIRS);
@@ -73,13 +69,6 @@ namespace BepInEx.Preloader
 		{
 			if (Preloader.ConfigApplyRuntimePatches.Value)
 			{
-				// These fixes must run before ConsoleManager.Initialize (which opens the terminal),
-				// so they cannot be placed inside Preloader.Run(). Wrap them individually so that
-				// a failure on one platform (e.g. macOS arm64, where MonoMod's ILHook throws a
-				// NullReferenceException in DetourHelper.GetIdentifiable) does not prevent BepInEx
-				// from initializing at all. Exceptions are stored for deferred logging once the
-				// BepInEx logger is available in Preloader.Run().
-				Utility.TryDo(() => XTermFix.Apply(), out XTermFixException);
 				Utility.TryDo(() => ConsoleSetOutFix.Apply(), out ConsoleSetOutFixException);
 			}
 

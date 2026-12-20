@@ -3,8 +3,6 @@ using System.ComponentModel;
 using System.IO;
 using System.Text;
 using BepInEx.Configuration;
-using BepInEx.Unix;
-using MonoMod.Utils;
 
 namespace BepInEx
 {
@@ -54,10 +52,7 @@ namespace BepInEx
 
 		public static void Initialize(bool alreadyActive)
 		{
-			if (PlatformHelper.Is(Platform.Unix))
-				Driver = new LinuxConsoleDriver();
-			else if (PlatformHelper.Is(Platform.Windows))
-				Driver = new WindowsConsoleDriver();
+			Driver = new WindowsConsoleDriver();
 
 			Driver.Initialize(alreadyActive);
 		}

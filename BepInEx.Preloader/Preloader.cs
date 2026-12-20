@@ -46,7 +46,7 @@ namespace BepInEx.Preloader
 
 				Logger.InitializeInternalLoggers();
 				Logger.Sources.Add(TraceLogSource.CreateSource());
-				
+
 				PreloaderLog = new PreloaderConsoleListener();
 				Logger.Listeners.Add(PreloaderLog);
 
@@ -71,16 +71,10 @@ namespace BepInEx.Preloader
 				Logger.LogInfo($"Running under Unity v{GetUnityVersion()}");
 				Logger.LogInfo($"CLR runtime version: {Environment.Version}");
 				Logger.LogInfo($"Supports SRE: {Utility.CLRSupportsDynamicAssemblies}");
-				Logger.LogInfo($"System platform: {PlatformHelper.Current}");
-
-				if (PreloaderRunner.XTermFixException != null)
-					Logger.LogWarning($"Failed to apply XTermFix runtime patch. See more info in the output log. Error message: {PreloaderRunner.XTermFixException.Message}");
+				Logger.LogInfo($"System platform: {PlatformDetection.Architecture}, {PlatformDetection.OS}");
 
 				if (PreloaderRunner.ConsoleSetOutFixException != null)
 					Logger.LogWarning($"Failed to apply ConsoleSetOutFix runtime patch. See more info in the output log. Error message: {PreloaderRunner.ConsoleSetOutFixException.Message}");
-
-				if (AppleSiliconDetourFix.Exception != null)
-					Logger.LogWarning($"Failed to install the Apple Silicon detour platform, so no Harmony patch will apply. Error message: {AppleSiliconDetourFix.Exception.Message}");
 
 				if (runtimePatchException != null)
 					Logger.LogWarning($"Failed to apply runtime patches for Mono. See more info in the output log. Error message: {runtimePatchException.Message}");
@@ -252,7 +246,7 @@ namespace BepInEx.Preloader
 
 		public static string GetUnityVersion()
 		{
-			if (PlatformHelper.Is(Platform.Windows))
+			if (PlatformDetection.OS.Is(OSKind.Windows))
 				return FileVersionInfo.GetVersionInfo(Paths.ExecutablePath).FileVersion;
 
 			return $"Unknown ({(IsPostUnity2017 ? "post" : "pre")}-2017)";
